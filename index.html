@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusNest — Student Accommodation & Roommate Matching</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20h14V9.5"></path>
+            <path d="M9.5 20v-6h5v6"></path>
+          </svg>
+        </span>
+        CampusNest
+      </a>
+
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links" id="navLinks">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="rooms.html">Rooms</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </nav>
+        <a href="rooms.html" class="btn btn-amber btn-sm">Book now</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <span class="pill-tag">CampusNest • University District</span>
+            <h1>Find your ideal student room &amp; roommate</h1>
+            <p>Modern student rooms steps from campus, paired with simple lifestyle matching so you share your space with someone who fits your routine.</p>
+            <div class="hero-actions">
+              <a href="rooms.html" class="btn btn-teal">Book a room</a>
+              <a href="rooms.html#roommates" class="btn btn-outline">Find a roommate</a>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-label="Student accommodation illustration">
+            <svg viewBox="0 0 440 320" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect width="440" height="320" fill="#e4efed" />
+              <circle cx="350" cy="70" r="36" fill="#eba034" opacity="0.25" />
+              <rect x="60" y="95" width="320" height="175" rx="16" fill="#ffffff" stroke="#c8dad7" stroke-width="2" />
+              <rect x="82" y="120" width="130" height="90" rx="10" fill="#f3ede0" />
+              <rect x="94" y="134" width="48" height="34" rx="4" fill="#115e59" opacity="0.2" />
+              <rect x="152" y="134" width="48" height="34" rx="4" fill="#115e59" opacity="0.2" />
+              <rect x="94" y="178" width="106" height="16" rx="6" fill="#115e59" opacity="0.75" />
+              <rect x="234" y="120" width="124" height="22" rx="6" fill="#0b3530" opacity="0.85" />
+              <rect x="234" y="152" width="96" height="12" rx="6" fill="#556b68" opacity="0.35" />
+              <rect x="234" y="172" width="110" height="12" rx="6" fill="#556b68" opacity="0.35" />
+              <rect x="234" y="198" width="84" height="26" rx="13" fill="#eba034" />
+              <circle cx="110" cy="242" r="14" fill="#115e59" />
+              <circle cx="136" cy="242" r="14" fill="#eba034" />
+              <rect x="162" y="235" width="140" height="12" rx="6" fill="#c8dad7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="search-bar-wrap">
+          <form class="search-bar" id="homeSearchForm">
+            <div class="field-group">
+              <label for="homeMoveIn">Move-in date</label>
+              <input type="date" id="homeMoveIn" />
+            </div>
+            <div class="field-group">
+              <label for="homeRoomType">Room type</label>
+              <select id="homeRoomType">
+                <option value="all">All rooms</option>
+                <option value="Shared Twin">Shared Twin</option>
+                <option value="Private Studio">Private Studio</option>
+                <option value="2-Bed Suite">2-Bed Suite</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="homeVibe">Roommate vibe</label>
+              <select id="homeVibe">
+                <option value="all">Any preference</option>
+                <option value="Quiet Study">Quiet Study</option>
+                <option value="Early Bird">Early Bird</option>
+                <option value="Social">Social</option>
+                <option value="Night Owl">Night Owl</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-teal">Search</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Featured rooms</h2>
+          <a href="rooms.html" class="btn btn-outline btn-sm">View all</a>
+        </div>
+        <div class="grid-3" id="featuredRoomsGrid"></div>
+      </div>
+    </section>
+
+    <section class="section-sand">
+      <div class="container">
+        <div class="section-head">
+          <h2>Suggested roommate matches</h2>
+          <a href="rooms.html#roommates" class="btn btn-outline btn-sm">See all matches</a>
+        </div>
+        <div class="grid-3" id="featuredRoommatesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="index.html" class="brand" style="color: #fff;">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20h14V9.5"></path>
+              <path d="M9.5 20v-6h5v6"></path>
+            </svg>
+          </span>
+          CampusNest
+        </a>
+
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="rooms.html">Rooms</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="social-links">
+          <a href="contact.html" class="social-pill">Instagram</a>
+          <a href="contact.html" class="social-pill">Discord</a>
+          <a href="contact.html" class="social-pill">Email</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 CampusNest Student Living.</span>
+        <span>5-minute walk to Main Campus</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Request Room</h3>
+        <button class="modal-close" id="modalClose" aria-label="Close modal">&times;</button>
+      </div>
+      <p id="modalSubtitle" class="card-meta" style="margin-bottom: 14px;"></p>
+      <form id="modalForm" class="contact-form">
+        <div class="field-group">
+          <label for="modalName">Your name</label>
+          <input type="text" id="modalName" placeholder="e.g. Jordan Lee" required />
+        </div>
+        <div class="field-group">
+          <label for="modalEmail">University email</label>
+          <input type="email" id="modalEmail" placeholder="you@university.edu" required />
+        </div>
+        <div class="field-group">
+          <label for="modalNote">Study &amp; sleep schedule note</label>
+          <input type="text" id="modalNote" placeholder="e.g. Quiet evenings, early classes" />
+        </div>
+        <button type="submit" class="btn btn-teal">Confirm request</button>
+        <div id="modalStatus" class="form-status"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact — CampusNest</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"></path>
+            <path d="M5 9.5V20h14V9.5"></path>
+            <path d="M9.5 20v-6h5v6"></path>
+          </svg>
+        </span>
+        CampusNest
+      </a>
+
+      <div class="nav-right">
+        <nav aria-label="Primary">
+          <ul class="nav-links" id="navLinks">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="rooms.html">Rooms</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html" class="active">Contact</a></li>
+          </ul>
+        </nav>
+        <a href="rooms.html" class="btn btn-amber btn-sm">Book now</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Contact us</h1>
+        <p>Questions about a room, lease dates, or roommate matching? Send us a message.</p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="contact-grid">
+        <div class="contact-card">
+          <form class="contact-form" id="contactForm">
+            <div class="form-row">
+              <div class="field-group">
+                <label for="contactName">Full name</label>
+                <input type="text" id="contactName" placeholder="Your name" required />
+              </div>
+              <div class="field-group">
+                <label for="contactEmail">Email</label>
+                <input type="email" id="contactEmail" placeholder="you@university.edu" required />
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="contactSubject">Subject</label>
+              <input type="text" id="contactSubject" placeholder="How can we help?" required />
+            </div>
+            <div class="field-group">
+              <label for="contactMessage">Message</label>
+              <textarea id="contactMessage" rows="4" placeholder="Write your message..." required></textarea>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-teal">Send message</button>
+            </div>
+            <div class="form-status" id="contactStatus"></div>
+          </form>
+        </div>
+
+        <div>
+          <div class="info-list">
+            <div class="info-item">
+              <div class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </div>
+              <div>
+                <div class="card-title" style="font-size: 0.95rem;">Address</div>
+                <div class="card-meta">214 College Ave, University District</div>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="card-title" style="font-size: 0.95rem;">Phone</div>
+                <div class="card-meta">(555) 234-8910</div>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <div class="info-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="M22 7l-10 7L2 7"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="card-title" style="font-size: 0.95rem;">Email</div>
+                <div class="card-meta">hello@campusnest.edu</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-box" aria-label="Campus location map">
+            <svg viewBox="0 0 360 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect width="360" height="200" fill="#e4efed" />
+              <path d="M0 125 L360 85" stroke="#ffffff" stroke-width="10" />
+              <path d="M135 0 L175 200" stroke="#ffffff" stroke-width="8" />
+              <rect x="215" y="35" width="95" height="42" rx="8" fill="#f3ede0" stroke="#c8dad7" />
+              <text x="262" y="60" text-anchor="middle" font-size="11" fill="#556b68" font-family="sans-serif">Main Campus</text>
+              <circle cx="152" cy="108" r="10" fill="#115e59" />
+              <circle cx="152" cy="108" r="4" fill="#eba034" />
+              <text x="152" y="138" text-anchor="middle" font-size="11" font-weight="bold" fill="#0b3530" font-family="sans-serif">CampusNest</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="index.html" class="brand" style="color: #fff;">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20h14V9.5"></path>
+              <path d="M9.5 20v-6h5v6"></path>
+            </svg>
+          </span>
+          CampusNest
+        </a>
+
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="rooms.html">Rooms</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+        <div class="social-links">
+          <a href="contact.html" class="social-pill">Instagram</a>
+          <a href="contact.html" class="social-pill">Discord</a>
+          <a href="contact.html" class="social-pill">Email</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 CampusNest Student Living.</span>
+        <span>5-minute walk to Main Campus</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
