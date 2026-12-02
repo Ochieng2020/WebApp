@@ -1,4 +1,21 @@
-const ROOMS = [
+import { auth, db, isFirebaseConfigured } from "./firebase-config.js";
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  collection,
+  doc,
+  setDoc,
+  addDoc,
+  getDocs,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const DEFAULT_ROOMS = [
   {
     id: "maple-twin",
     name: "Maple Twin Room",
@@ -7,7 +24,7 @@ const ROOMS = [
     vibe: "Quiet Study",
     details: "2 beds • Shared bath • Dual study desks",
     matchNote: "1 spot left • Matched with Quiet Study students",
-    accent: "#115e59"
+    image: "images/room-twin.jpg"
   },
   {
     id: "cedar-suite",
@@ -17,7 +34,7 @@ const ROOMS = [
     vibe: "Early Bird",
     details: "2 private bedrooms • Shared kitchenette",
     matchNote: "Roommate ready • Early Bird friendly",
-    accent: "#eba034"
+    image: "images/room-suite.jpg"
   },
   {
     id: "oak-studio",
@@ -27,7 +44,7 @@ const ROOMS = [
     vibe: "Quiet Study",
     details: "Private bath • Mini kitchen • Balcony",
     matchNote: "Solo unit • Quiet floor",
-    accent: "#0b3530"
+    image: "images/room-studio.jpg"
   },
   {
     id: "birch-twin",
@@ -37,7 +54,7 @@ const ROOMS = [
     vibe: "Social",
     details: "2 beds • Lounge access • High-speed Wi-Fi",
     matchNote: "1 spot left • Social floor",
-    accent: "#115e59"
+    image: "images/room-twin.jpg"
   },
   {
     id: "pine-suite",
@@ -47,7 +64,7 @@ const ROOMS = [
     vibe: "Night Owl",
     details: "2 private rooms • Sound-insulated walls",
     matchNote: "Roommate ready • Night Owl friendly",
-    accent: "#eba034"
+    image: "images/room-suite.jpg"
   },
   {
     id: "elm-studio",
@@ -57,11 +74,11 @@ const ROOMS = [
     vibe: "Social",
     details: "Loft bed • Full desk • Near courtyard",
     matchNote: "Solo unit • Courtyard view",
-    accent: "#0b3530"
+    image: "images/room-studio.jpg"
   }
 ];
 
-const ROOMMATES = [
+const DEFAULT_ROOMMATES = [
   {
     id: "alex",
     name: "Alex Rivera",
@@ -125,44 +142,25 @@ const ROOMMATES = [
 ];
 
 const GALLERY_ITEMS = [
-  { title: "Maple Twin Bedroom", category: "rooms", tall: true, tone: "#d8eae7" },
-  { title: "24/7 Quiet Study Lounge", category: "common", tall: false, tone: "#f3ede0" },
-  { title: "Campus Walk & Bike Path", category: "surroundings", tall: false, tone: "#e4efed" },
-  { title: "Shared Student Kitchen", category: "common", tall: true, tone: "#e4efed" },
-  { title: "Oak Private Studio", category: "rooms", tall: false, tone: "#f3ede0" },
-  { title: "Courtyard Coffee Patio", category: "surroundings", tall: false, tone: "#d8eae7" }
+  { title: "Maple Twin Bedroom", category: "rooms", tall: true, image: "images/room-twin.jpg" },
+  { title: "24/7 Quiet Study Lounge", category: "common", tall: false, image: "images/common-lounge.jpg" },
+  { title: "Campus Walk & Courtyard", category: "surroundings", tall: false, image: "images/campus-walk.jpg" },
+  { title: "Cedar 2-Bed Living Area", category: "common", tall: true, image: "images/room-suite.jpg" },
+  { title: "Oak Private Studio", category: "rooms", tall: false, image: "images/room-studio.jpg" },
+  { title: "University Library & Grounds", category: "surroundings", tall: false, image: "images/campus-walk.jpg" }
 ];
 
-function roomIllustration(accent) {
-  return `
-    <svg viewBox="0 0 320 170" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-      <rect width="320" height="170" fill="#e4efed"/>
-      <rect x="28" y="34" width="264" height="106" rx="10" fill="#ffffff" stroke="#c8dad7" stroke-width="1.5"/>
-      <rect x="46" y="54" width="100" height="58" rx="6" fill="#f3ede0"/>
-      <rect x="56" y="88" width="80" height="14" rx="4" fill="${accent}" opacity="0.85"/>
-      <rect x="166" y="54" width="104" height="16" rx="5" fill="#0b3530" opacity="0.14"/>
-      <rect x="166" y="78" width="80" height="10" rx="5" fill="#0b3530" opacity="0.1"/>
-      <circle cx="255" cy="112" r="10" fill="#eba034" opacity="0.85"/>
-    </svg>
-  `;
-}
-
-function galleryIllustration(title, tone) {
-  return `
-    <svg viewBox="0 0 320 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="flex: 1;">
-      <rect width="320" height="200" fill="${tone}"/>
-      <rect x="40" y="36" width="240" height="128" rx="12" fill="#ffffff" opacity="0.85" stroke="#c8dad7"/>
-      <circle cx="105" cy="88" r="22" fill="#115e59" opacity="0.22"/>
-      <rect x="145" y="74" width="105" height="14" rx="7" fill="#115e59" opacity="0.7"/>
-      <rect x="145" y="98" width="75" height="10" rx="5" fill="#eba034" opacity="0.85"/>
-    </svg>
-  `;
-}
+let roomsData = [...DEFAULT_ROOMS];
+let roommatesData = [...DEFAULT_ROOMMATES];
+let currentUser = null;
+let pendingAction = { type: "booking", target: "" };
 
 function createRoomCard(room) {
   return `
     <article class="card">
-      <div class="card-media">${roomIllustration(room.accent)}</div>
+      <div class="card-media">
+        <img src="${room.image}" alt="${room.name}" loading="lazy" />
+      </div>
       <div class="card-body">
         <div class="card-top">
           <h3 class="card-title">${room.name}</h3>
@@ -180,7 +178,7 @@ function createRoomCard(room) {
 }
 
 function createRoommateCard(person) {
-  const habitsHtml = person.habits.map((h) => `<span class="habit-tag">${h}</span>`).join("");
+  const habitsHtml = (person.habits || []).map((h) => `<span class="habit-tag">${h}</span>`).join("");
   return `
     <article class="card roommate-card">
       <div class="roommate-head">
@@ -203,6 +201,22 @@ function createRoommateCard(person) {
   `;
 }
 
+async function loadFromFirestore() {
+  if (!isFirebaseConfigured() || !db) return;
+  try {
+    const roomsSnap = await getDocs(collection(db, "rooms"));
+    if (!roomsSnap.empty) {
+      roomsData = roomsSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    }
+    const roommatesSnap = await getDocs(collection(db, "roommates"));
+    if (!roommatesSnap.empty) {
+      roommatesData = roommatesSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    }
+  } catch (err) {
+    console.warn("Using built-in data (Firestore read skipped):", err.message);
+  }
+}
+
 function initMobileMenu() {
   const toggle = document.getElementById("menuToggle");
   const nav = document.getElementById("navLinks");
@@ -214,7 +228,106 @@ function initMobileMenu() {
   });
 }
 
-function initModal() {
+function initAuthUI() {
+  const authArea = document.getElementById("authArea");
+  const authModal = document.getElementById("authModal");
+  const authClose = document.getElementById("authClose");
+  const authForm = document.getElementById("authForm");
+  const authStatus = document.getElementById("authStatus");
+  const tabLogin = document.getElementById("tabLogin");
+  const tabSignup = document.getElementById("tabSignup");
+  const signupFields = document.getElementById("signupFields");
+  const authSubmitBtn = document.getElementById("authSubmitBtn");
+
+  if (!authArea || !authModal || !authForm) return;
+
+  let mode = "login";
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    tabLogin.classList.toggle("active", mode === "login");
+    tabSignup.classList.toggle("active", mode === "signup");
+    signupFields.style.display = mode === "signup" ? "flex" : "none";
+    authSubmitBtn.textContent = mode === "login" ? "Sign in" : "Create account";
+    authStatus.textContent = "";
+  }
+
+  function renderAuthHeader(user) {
+    if (user) {
+      const label = user.displayName || user.email;
+      authArea.innerHTML = `
+        <span class="auth-user-badge" title="${user.email}">${label}</span>
+        <button type="button" class="btn btn-outline btn-sm" id="signOutBtn">Sign out</button>
+      `;
+      document.getElementById("signOutBtn").addEventListener("click", async () => {
+        if (auth) await signOut(auth);
+      });
+    } else {
+      authArea.innerHTML = `<button type="button" class="btn btn-outline btn-sm" id="openAuthBtn">Sign in</button>`;
+      document.getElementById("openAuthBtn").addEventListener("click", () => {
+        authStatus.textContent = isFirebaseConfigured()
+          ? ""
+          : "Firebase not configured yet — add your project keys in firebase-config.js.";
+        authModal.classList.add("open");
+      });
+    }
+  }
+
+  tabLogin.addEventListener("click", () => setMode("login"));
+  tabSignup.addEventListener("click", () => setMode("signup"));
+  authClose.addEventListener("click", () => authModal.classList.remove("open"));
+  authModal.addEventListener("click", (e) => {
+    if (e.target === authModal) authModal.classList.remove("open");
+  });
+
+  authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!isFirebaseConfigured() || !auth) {
+      authStatus.textContent = "Add your Firebase keys in firebase-config.js to enable login.";
+      return;
+    }
+
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const fullName = document.getElementById("authName").value.trim();
+    const vibe = document.getElementById("authVibe").value;
+
+    authStatus.textContent = "Please wait...";
+
+    try {
+      if (mode === "signup") {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        if (fullName) {
+          await updateProfile(cred.user, { displayName: fullName });
+        }
+        await setDoc(doc(db, "users", cred.user.uid), {
+          name: fullName || email.split("@")[0],
+          email,
+          vibe,
+          createdAt: serverTimestamp()
+        });
+        authStatus.textContent = "Account created and signed in!";
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+        authStatus.textContent = "Signed in!";
+      }
+      setTimeout(() => authModal.classList.remove("open"), 600);
+    } catch (err) {
+      authStatus.textContent = err.message.replace("Firebase: ", "");
+    }
+  });
+
+  if (isFirebaseConfigured() && auth) {
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      renderAuthHeader(user);
+    });
+  } else {
+    renderAuthHeader(null);
+  }
+}
+
+function initActionModal() {
   const backdrop = document.getElementById("actionModal");
   const closeBtn = document.getElementById("modalClose");
   const titleEl = document.getElementById("modalTitle");
@@ -223,11 +336,16 @@ function initModal() {
   const statusEl = document.getElementById("modalStatus");
   if (!backdrop || !form) return;
 
-  function openModal(title, subtitle) {
+  function openModal(title, subtitle, actionType, targetName) {
+    pendingAction = { type: actionType, target: targetName };
     titleEl.textContent = title;
     subtitleEl.textContent = subtitle;
     statusEl.textContent = "";
     form.reset();
+    if (currentUser) {
+      document.getElementById("modalName").value = currentUser.displayName || "";
+      document.getElementById("modalEmail").value = currentUser.email || "";
+    }
     backdrop.classList.add("open");
   }
 
@@ -240,7 +358,9 @@ function initModal() {
     if (roomBtn) {
       openModal(
         `Book ${roomBtn.dataset.bookRoom}`,
-        "Submit your student details to reserve this room and start roommate matching."
+        "Submit your student details to reserve this room and start roommate matching.",
+        "bookings",
+        roomBtn.dataset.bookRoom
       );
       return;
     }
@@ -249,7 +369,9 @@ function initModal() {
     if (matchBtn) {
       openModal(
         `Connect with ${matchBtn.dataset.matchPerson}`,
-        "Send a quick intro so we can pair you for a shared room or suite."
+        "Send a quick intro so we can pair you for a shared room or suite.",
+        "roommate_requests",
+        matchBtn.dataset.matchPerson
       );
     }
   });
@@ -259,10 +381,32 @@ function initModal() {
     if (e.target === backdrop) closeModal();
   });
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("modalName").value.trim();
-    statusEl.textContent = `Request sent! Thanks ${name || "there"} — our team will email you within 24 hours.`;
+    const email = document.getElementById("modalEmail").value.trim();
+    const note = document.getElementById("modalNote").value.trim();
+
+    if (isFirebaseConfigured() && db) {
+      statusEl.textContent = "Saving to Firebase...";
+      try {
+        await addDoc(collection(db, pendingAction.type), {
+          target: pendingAction.target,
+          name,
+          email,
+          note,
+          userId: currentUser ? currentUser.uid : null,
+          createdAt: serverTimestamp()
+        });
+        statusEl.textContent = `Saved to Firebase! Thanks ${name} — our team will email you within 24 hours.`;
+        return;
+      } catch (err) {
+        statusEl.textContent = `Could not save to Firestore: ${err.message}`;
+        return;
+      }
+    }
+
+    statusEl.textContent = `Request sent (demo mode)! Thanks ${name || "there"} — add keys in firebase-config.js to save to Firestore.`;
   });
 }
 
@@ -272,10 +416,10 @@ function initHomePage() {
   const searchForm = document.getElementById("homeSearchForm");
 
   if (featuredRoomsGrid) {
-    featuredRoomsGrid.innerHTML = ROOMS.slice(0, 3).map(createRoomCard).join("");
+    featuredRoomsGrid.innerHTML = roomsData.slice(0, 3).map(createRoomCard).join("");
   }
   if (featuredRoommatesGrid) {
-    featuredRoommatesGrid.innerHTML = ROOMMATES.slice(0, 3).map(createRoommateCard).join("");
+    featuredRoommatesGrid.innerHTML = roommatesData.slice(0, 3).map(createRoommateCard).join("");
   }
   if (searchForm) {
     searchForm.addEventListener("submit", (e) => {
@@ -318,7 +462,7 @@ function initRoomsPage() {
     const maxBudget = Number(budgetEl.value);
     const vibe = vibeEl.value;
 
-    const filtered = ROOMS.filter((r) => {
+    const filtered = roomsData.filter((r) => {
       const matchType = type === "all" || r.type === type;
       const matchBudget = r.price <= maxBudget;
       const matchVibe = vibe === "all" || r.vibe === vibe;
@@ -333,7 +477,7 @@ function initRoomsPage() {
   function renderRoommates() {
     if (!roommatesGrid) return;
     const vibe = vibeSelect ? vibeSelect.value : "all";
-    const filtered = ROOMMATES.filter((p) => vibe === "all" || p.vibe === vibe);
+    const filtered = roommatesData.filter((p) => vibe === "all" || p.vibe === vibe);
     roommatesGrid.innerHTML = filtered.length
       ? filtered.map(createRoommateCard).join("")
       : `<div class="empty-state">No roommate profiles match that lifestyle yet.</div>`;
@@ -367,7 +511,7 @@ function initGalleryPage() {
       .map(
         (item) => `
         <div class="gallery-item ${item.tall && category === "all" ? "tall" : ""}">
-          ${galleryIllustration(item.title, item.tone)}
+          <img src="${item.image}" alt="${item.title}" loading="lazy" />
           <div class="gallery-caption">${item.title}</div>
         </div>
       `
@@ -391,17 +535,43 @@ function initContactPage() {
   const status = document.getElementById("contactStatus");
   if (!form || !status) return;
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("contactName").value.trim();
-    status.textContent = `Message received! Thanks ${name || "there"}, we'll reply to your email shortly.`;
+    const email = document.getElementById("contactEmail").value.trim();
+    const subject = document.getElementById("contactSubject").value.trim();
+    const message = document.getElementById("contactMessage").value.trim();
+
+    if (isFirebaseConfigured() && db) {
+      status.textContent = "Sending message...";
+      try {
+        await addDoc(collection(db, "messages"), {
+          name,
+          email,
+          subject,
+          message,
+          userId: currentUser ? currentUser.uid : null,
+          createdAt: serverTimestamp()
+        });
+        status.textContent = `Message saved to Firebase! Thanks ${name || "there"}, we'll reply shortly.`;
+        form.reset();
+        return;
+      } catch (err) {
+        status.textContent = `Could not send message: ${err.message}`;
+        return;
+      }
+    }
+
+    status.textContent = `Message received (demo mode)! Thanks ${name || "there"}, we'll reply to your email shortly.`;
     form.reset();
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
   initMobileMenu();
-  initModal();
+  initAuthUI();
+  initActionModal();
+  await loadFromFirestore();
   initHomePage();
   initRoomsPage();
   initGalleryPage();

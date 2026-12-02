@@ -30,6 +30,7 @@
             <li><a href="contact.html">Contact</a></li>
           </ul>
         </nav>
+        <div id="authArea" style="display:flex;align-items:center;gap:8px;"></div>
         <a href="rooms.html" class="btn btn-amber btn-sm">Book now</a>
         <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -56,23 +57,8 @@
             </div>
           </div>
 
-          <div class="hero-visual" aria-label="Student accommodation illustration">
-            <svg viewBox="0 0 440 320" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-              <rect width="440" height="320" fill="#e4efed" />
-              <circle cx="350" cy="70" r="36" fill="#eba034" opacity="0.25" />
-              <rect x="60" y="95" width="320" height="175" rx="16" fill="#ffffff" stroke="#c8dad7" stroke-width="2" />
-              <rect x="82" y="120" width="130" height="90" rx="10" fill="#f3ede0" />
-              <rect x="94" y="134" width="48" height="34" rx="4" fill="#115e59" opacity="0.2" />
-              <rect x="152" y="134" width="48" height="34" rx="4" fill="#115e59" opacity="0.2" />
-              <rect x="94" y="178" width="106" height="16" rx="6" fill="#115e59" opacity="0.75" />
-              <rect x="234" y="120" width="124" height="22" rx="6" fill="#0b3530" opacity="0.85" />
-              <rect x="234" y="152" width="96" height="12" rx="6" fill="#556b68" opacity="0.35" />
-              <rect x="234" y="172" width="110" height="12" rx="6" fill="#556b68" opacity="0.35" />
-              <rect x="234" y="198" width="84" height="26" rx="13" fill="#eba034" />
-              <circle cx="110" cy="242" r="14" fill="#115e59" />
-              <circle cx="136" cy="242" r="14" fill="#eba034" />
-              <rect x="162" y="235" width="140" height="12" rx="6" fill="#c8dad7" />
-            </svg>
+          <div class="hero-visual">
+            <img src="images/room-suite.jpg" alt="Modern CampusNest student apartment" />
           </div>
         </div>
 
@@ -189,6 +175,46 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="authModalTitle">Student Account</h3>
+        <button class="modal-close" id="authClose" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin">Sign in</button>
+        <button type="button" class="auth-tab" id="tabSignup">Create account</button>
+      </div>
+      <form id="authForm" class="contact-form">
+        <div id="signupFields" style="display:none;flex-direction:column;gap:14px;">
+          <div class="field-group">
+            <label for="authName">Full name</label>
+            <input type="text" id="authName" placeholder="e.g. Jordan Lee" />
+          </div>
+          <div class="field-group">
+            <label for="authVibe">Roommate vibe</label>
+            <select id="authVibe">
+              <option value="Quiet Study">Quiet Study</option>
+              <option value="Early Bird">Early Bird</option>
+              <option value="Social">Social</option>
+              <option value="Night Owl">Night Owl</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="authEmail">University email</label>
+          <input type="email" id="authEmail" placeholder="you@university.edu" required />
+        </div>
+        <div class="field-group">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" placeholder="At least 6 characters" required />
+        </div>
+        <button type="submit" class="btn btn-teal" id="authSubmitBtn">Sign in</button>
+        <div id="authStatus" class="form-status"></div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
